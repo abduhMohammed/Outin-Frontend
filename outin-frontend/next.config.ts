@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
       // Production API
       {
         protocol: "https",
-        hostname: "outin.runasp.net",
-        pathname: "/Uploads/**",
+        hostname: "outin-api.runasp.net",
+        pathname: "/**",
       },
       // Local API (development only)
       ...(isDev
@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
               protocol: "https" as const,
               hostname: "localhost",
               port: "7114",
-              pathname: "/Uploads/**",
+              pathname: "/**",
             },
           ]
         : []),
