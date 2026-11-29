@@ -4,6 +4,7 @@ import ProductSection from '@/components/home/ProductSection';
 
 export default async function LatestDrop() {
 let products: Product[] = [];
+
 try {
     products = await getLatestDropProducts();
 } catch (error) {

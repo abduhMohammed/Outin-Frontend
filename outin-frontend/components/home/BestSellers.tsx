@@ -4,6 +4,7 @@ import ProductSection from '@/components/home/ProductSection';
 
 export default async function BestSellers() {
 let products: Product[] = [];
+
 try {
     products = await getBestSellers(8);
 } catch (error) {

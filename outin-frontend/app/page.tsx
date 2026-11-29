@@ -8,7 +8,7 @@ import PendingOrderBanner from '@/components/home/PendingOrderBanner';
 import BestSellers from '@/components/home/BestSellers';
 import CategoryTiles from '@/components/home/CategoryTiles';
 
-export const revalidate = 300; // rebuild this page at most every 5 minutes
+export const dynamic = 'force-dynamic';
 
 export default function Home() {
   return (

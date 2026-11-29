@@ -7,6 +7,16 @@ import Link from 'next/link';
 import type { Product, Category, Color, Size } from '@/types/api';
 
 const ITEMS_PER_PAGE = 6;
+const API_BASE =
+process.env.NEXT_PUBLIC_API_URL || 'https://outin-api.runasp.net/api/v1';
+const BACKEND_ORIGIN = API_BASE.replace(/\/api\/v\d+\/?$/, '');
+
+function getImageUrl(url?: string | null): string {
+if (!url) return 'https://placehold.co/600x800?text=OUTIN';
+if (url.startsWith('http://') || url.startsWith('https://')) return url;
+const normalizedPath = url.startsWith('/') ? url : `/${url}`;
+return `${BACKEND_ORIGIN}${normalizedPath}`;
+}
 
 export default function ShopClient({
 products,
@@ -239,7 +249,7 @@ return (
             {currentProducts.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
                 {currentProducts.map((prod) => {
-                const mainImage = prod.thumbnailUrl || '/images/product/Basic.jpg';
+                const mainImage = getImageUrl(prod.thumbnailUrl);
                 const basePrice = (prod as any).basePrice ?? prod.minPrice ?? 0;
                 const soldOut = prod.status === 'OutOfStock';
 
