@@ -1,15 +1,20 @@
 import { Category, Color, Product, ProductDetails, Size } from "@/types/api";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://localhost:7114/api/v1";
+const API_BASE_URL =
+process.env.NEXT_PUBLIC_API_URL || "https://localhost:7114/api/v1";
+const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+\/?$/, "");
+const FALLBACK_IMAGE = "/images/product/Basic.jpg";
 
-// Resolve relative API image paths to full URLs or return the fallback image
-const getValidImageUrl = (url?: string, fallback = "/images/Product/Basic.jpg"): string => {
+// Resolve relative API image paths to full backend URLs or return the fallback image
+const getValidImageUrl = (url?: string, fallback = FALLBACK_IMAGE): string => {
 if (!url || url.trim() === "" || url === "string") return fallback;
 
-if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("/")) {
-    return `${API_BASE_URL.replace("/api/v1", "")}/${url}`;
+if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
 }
-return url;
+
+const normalizedPath = url.startsWith("/") ? url : `/${url}`;
+return `${BACKEND_ORIGIN}${normalizedPath}`;
 };
 
 // Normalize API responses into an array regardless of pagination wrapper shape
@@ -36,7 +41,6 @@ return {
 // In-flight request cache to prevent duplicate concurrent GET calls
 const requestCache = new Map<string, Promise<any>>();
 const IS_SERVER = typeof window === "undefined";
-const SERVER_REVALIDATE_SECONDS = 300;
 
 async function fetchWithDeduplication<T>(endpoint: string): Promise<T> {
 const url = `${API_BASE_URL}/${endpoint}`;
@@ -47,17 +51,14 @@ if (requestCache.has(url)) {
 
 const promise = (async () => {
     try {
-    const res = await fetch(
-        url,
-        IS_SERVER ? { next: { revalidate: SERVER_REVALIDATE_SECONDS } } : { cache: "no-store" }
-    );
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) {
         if (IS_SERVER) throw new Error(`GET ${endpoint} failed (${res.status})`);
         return [] as unknown as T;
     }
     return await res.json();
     } catch (error) {
-    if (IS_SERVER) throw error; // keeps the last good cached page instead of caching an empty one
+    if (IS_SERVER) throw error;
     console.error(`Error fetching ${endpoint}:`, error);
     return [] as unknown as T;
     } finally {
@@ -83,7 +84,7 @@ const productsArray = extractArray<Product>(json);
 
 return productsArray.map((prod) => ({
     ...prod,
-    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, "/images/product/Basic.jpg"),
+    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, FALLBACK_IMAGE),
 }));
 }
 
@@ -102,7 +103,9 @@ return extractArray<Size>(json);
 // Fetch single product details by ID
 export async function getProductById(id: string): Promise<ProductDetails | null> {
 try {
-    const res = await fetch(`${API_BASE_URL}/products/${id}`, { cache: "no-store" });
+    const res = await fetch(`${API_BASE_URL}/products/${id}`, {
+    cache: "no-store",
+    });
     if (!res.ok) return null;
 
     const data: ProductDetails = await res.json();
@@ -111,8 +114,8 @@ try {
     ...data,
     imageUrls:
         data.imageUrls && data.imageUrls.length > 0
-        ? data.imageUrls.map((img) => getValidImageUrl(img, "/images/product/Basic.jpg"))
-        : ["/images/product/Basic.jpg"],
+        ? data.imageUrls.map((img) => getValidImageUrl(img, FALLBACK_IMAGE))
+        : [FALLBACK_IMAGE],
     };
 } catch (error) {
     console.error("getProductById Error:", error);
@@ -125,7 +128,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetails | n
 try {
     const res = await fetch(
     `${API_BASE_URL}/products/${encodeURIComponent(slug)}`,
-    IS_SERVER ? { next: { revalidate: 60 } } : { cache: "no-store" }
+    { cache: "no-store" }
     );
     if (res.status === 404) return null;
     if (!res.ok) {
@@ -139,8 +142,8 @@ try {
     ...data,
     imageUrls:
         data.imageUrls && data.imageUrls.length > 0
-        ? data.imageUrls.map((img) => getValidImageUrl(img, "/images/product/Basic.jpg"))
-        : ["/images/product/Basic.jpg"],
+        ? data.imageUrls.map((img) => getValidImageUrl(img, FALLBACK_IMAGE))
+        : [FALLBACK_IMAGE],
     };
 } catch (error) {
     if (IS_SERVER) throw error;
@@ -156,7 +159,7 @@ const dropArray = extractArray<any>(json);
 
 return dropArray.map((prod) => ({
     ...prod,
-    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, "/images/product/Basic.jpg"),
+    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, FALLBACK_IMAGE),
 }));
 }
 
@@ -167,7 +170,7 @@ const arr = extractArray<Product>(json);
 
 return arr.map((prod) => ({
     ...prod,
-    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, "/images/product/Basic.jpg"),
+    thumbnailUrl: getValidImageUrl(prod.thumbnailUrl, FALLBACK_IMAGE),
 }));
 }
 
