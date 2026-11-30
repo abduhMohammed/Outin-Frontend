@@ -17,6 +17,7 @@ maxPrice: number;
 thumbnailUrl: string;
 categoryName?: string;
 totalStock?: number;
+createdAt?: string;
 status?: string; // "Draft" | "Active" | "OutOfStock" | "Archived"
 }
 

@@ -85,7 +85,11 @@ const filteredProducts = [...filtered].sort((a, b) => {
 
     if (sortBy === 'Price: Low to High') return priceA - priceB;
     if (sortBy === 'Price: High to Low') return priceB - priceA;
-    if (sortBy === 'Newest') return (b.id ?? '').localeCompare(a.id ?? '');
+    if (sortBy === 'Newest') {
+    const dateA = new Date(a.createdAt ?? 0).getTime();
+    const dateB = new Date(b.createdAt ?? 0).getTime();
+    return dateB - dateA;
+    }
     return 0;
 });
 
